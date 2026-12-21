@@ -1,0 +1,6 @@
+export class FlightAudio{
+ constructor(){this.ctx=null;}
+ start(){if(this.ctx){this.ctx.resume();return;}const a=this.ctx=new AudioContext();this.engine=a.createOscillator();this.engine.type='sawtooth';this.gain=a.createGain();this.gain.gain.value=.015;this.engine.connect(this.gain).connect(a.destination);this.engine.start();const buffer=a.createBuffer(1,a.sampleRate*2,a.sampleRate),d=buffer.getChannelData(0);let seed=71;for(let i=0;i<d.length;i++){seed=(seed*16807)%2147483647;d[i]=(seed/2147483647-.5)*.3;}const wind=a.createBufferSource();wind.buffer=buffer;wind.loop=true;this.wind=a.createGain();this.wind.gain.value=.08;wind.connect(this.wind).connect(a.destination);wind.start();}
+ update(s){if(!this.ctx)return;this.engine.frequency.setTargetAtTime(45+s.throttle*75,this.ctx.currentTime,.1);this.gain.gain.setTargetAtTime(s.mode==='flying'?.016:0,this.ctx.currentTime,.15);this.wind.gain.setTargetAtTime(s.mode==='flying'?s.speed/600:0,this.ctx.currentTime,.2);}
+ chime(low=false){if(!this.ctx)return;const a=this.ctx;[0,.13,.26].forEach((t,i)=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=(low?190:660)*[1,1.25,1.5][i];g.gain.setValueAtTime(.055,a.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+t+.4);o.connect(g).connect(a.destination);o.start(a.currentTime+t);o.stop(a.currentTime+t+.45);});}
+}
